@@ -1,6 +1,6 @@
 ---
 name: powershell-development
-description: PowerShell 7 以降のスクリプト（.ps1）とモジュール（.psm1、.psd1）の作成・編集、Pester によるテスト、PSScriptAnalyzer による静的解析、そのツールチェーンの導入を行うときに使用する。Windows PowerShell 5.1 との互換の注意を含む。
+description: PowerShell のスクリプトとモジュール（.ps1、.psm1、.psd1）を作成・編集するとき、Pester や PSScriptAnalyzer を実行・導入するときに使う。
 license: MIT
 ---
 

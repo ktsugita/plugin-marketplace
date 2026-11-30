@@ -1,6 +1,6 @@
 ---
 name: github-pr
-description: gh pr のコマンドを実行する前に、必ず使用する。PR を出す、CI の結果を見る、CI の失敗を読む、レビューの指摘に対応する、ベースの変更を取り込む、マージするとき、または GitHub に不慣れな利用者が PR の流れで迷ったときに使う。
+description: gh pr のコマンドを実行する前に、必ず使う。CI の失敗を読むとき、レビューの指摘に対応するとき、ベースの変更を取り込むとき、PR の流れで迷ったときにも使う。
 argument-hint: "[create|feedback|response|close] [PR番号]"
 license: MIT
 ---

@@ -1,6 +1,6 @@
 ---
 name: git
-description: git の書き込み系コマンド（clone、switch、add、commit、push、pull、merge、reset、restore など）を実行する前に、必ず使用する。GitHub に不慣れな利用者が Git で迷ったり失敗したときにも使う。
+description: git の書き込み系コマンド（commit、push、pull、merge、reset など）を実行する前に、必ず使う。Git の操作で迷ったり失敗したりしたときにも使う。
 argument-hint: "[start|commit|push|sync|undo|conflict|auth]"
 license: MIT
 ---

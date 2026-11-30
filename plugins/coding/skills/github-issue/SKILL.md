@@ -1,6 +1,6 @@
 ---
 name: github-issue
-description: gh issue のコマンドを実行する前に、必ず使用する。Issue を探す、読む、作る、コメントする、閉じる、PR と結びつけるとき、または GitHub に不慣れな利用者が Issue の書き方や扱いで迷ったときに使う。
+description: gh issue のコマンドを実行する前に、必ず使う。Issue の書き方や扱いで迷ったときにも使う。
 license: MIT
 ---
 
