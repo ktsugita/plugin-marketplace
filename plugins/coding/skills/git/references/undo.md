@@ -1,16 +1,15 @@
 # 間違いを戻す
 
-戻す前に、まず今の状態を見せます（`git status`、`git diff`、`git diff --staged`、`git log --oneline -5`）。何が失われるかを説明してから、`SKILL.md` の「操作の段階」に従って進めます。迷ったら、`git reflog` で、手元の HEAD が過去に指していた場所を探せます（すぐ実行）。
+戻す前に、今の状態（`git status`、`git log --oneline -5` など）と、何が失われるかを示してから、`SKILL.md` の「操作の段階」に従って進めます。手元の HEAD が過去に指していた場所は、`git reflog` で探せます。
 
-| 戻したいもの | 手順 |
-| :- | :- |
-| `add` したものを取り消す | `git restore --staged <パス>`。ファイルの変更は残ります。 |
-| 変更を捨てる（コミット前） | `git diff <パス>` と `git diff --staged <パス>` で失われる内容を見せ、`git restore <パス>`。 |
-| 直前の commit を取り消す（push 前、変更は残す） | `git reset --soft HEAD~1`。変更は、`add` 済みのまま残ります。 |
-| push 済みの commit を取り消す | `git revert <コミット>`。取り消しの新しい commit を足します。履歴は書き換えません。マージコミットは `-m 1` が要ります（`-m 1` は、マージ先の側を残す指定です）。 |
-| 直前の commit のメッセージや内容を直す | push 前なら `git commit --amend`。push 済みなら、`amend` せずに、直しを新しい commit にします。 |
-| 追跡していないファイルを消す | `git clean -n` で一覧を見せてから、`git clean -f <パス>`。 |
-| すべてやり直す（コミット前も含めて） | `git reflog` で戻り先を探し、`git reset --hard <戻り先>`。 |
+- push 済みの commit は、`git revert <コミット>` で取り消しの commit を足します。`commit --amend` や `reset` で履歴を書き換えません。マージコミットの `revert` には `-m 1`（マージ先の側を残す指定）が要ります。
+- 追跡していないファイルを消すときは、`git clean -n` で一覧を見せてから `git clean -f <パス>` を実行します。
+
+## `main` に直接 commit した、ブランチを切り忘れた
+
+1. `git fetch` のあと、`git log --oneline origin/main..HEAD` で未 push のコミットを確かめます。すでに push 済みなら履歴を書き換えず、リポジトリの管理者に相談するよう案内します。
+2. `git switch -c <新しいブランチ名>` でコミットを新しいブランチに移します。
+3. コミットが新しいブランチに残ることを伝え、確認を取ってから `git branch -f main origin/main` で `main` を戻します。
 
 ## 秘密情報や大きなファイルを commit した
 
@@ -40,7 +39,3 @@
 値はすでに漏れたものとして扱います。失効が済んでいることを確かめたうえで、履歴の書き換えは、リポジトリの管理者に相談するよう案内します。
 
 大きなファイルは、push 前なら「commit 済み、push 前」と同じ手順で取り除きます（失効は要りません）。push 済みなら、管理者に相談します。
-
-## 間違ったブランチに commit した
-
-`SKILL.md` の「`main` に直接 commit した、ブランチを切り忘れた」に従います。
