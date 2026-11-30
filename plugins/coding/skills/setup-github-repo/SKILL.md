@@ -1,6 +1,6 @@
 ---
 name: setup-github-repo
-description: `gh repo create` やリポジトリの設定を書き込むコマンドを実行する前に、必ず使う。マージ設定、Dependabot、ルールセットを整えるとき、既存のリポジトリの設定を点検するとき、Copilot のレビューが英語で届くときにも使う。
+description: GitHub リポジトリを作る（`gh repo create`）前と、リポジトリの設定を書き込むコマンドを実行する前に、必ず使う。マージ設定、Dependabot、ルールセットを整えるとき、既存のリポジトリの設定を点検するとき、Copilot のレビューが英語で届くときにも使う。
 license: MIT
 ---
 

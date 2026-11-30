@@ -1,6 +1,6 @@
 ---
 name: github-actions
-description: `.github/workflows/` のワークフローや `actions.lock` を作成・編集するとき、ワークフローの失敗を調べるときに使う。
+description: GitHub Actions のワークフロー（`.github/workflows/`）や `actions.lock` を作成・編集するとき、ワークフローの失敗を調べるときに使う。
 license: MIT
 ---
 
