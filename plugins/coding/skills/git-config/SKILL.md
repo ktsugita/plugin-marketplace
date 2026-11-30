@@ -1,6 +1,6 @@
 ---
 name: git-config
-description: Git の設定（`git config`、`.git/config`、`~/.gitconfig`、`user.name` や `user.email` など）を読む、書くときは、コマンドを実行する前に必ず使用する。設定が効かない理由の調査、推奨設定の確認、設定に起因する Git の失敗（`git pull` の `Need to specify how to reconcile divergent branches`、`Filename too long`、改行の差分、シンボリックリンク、認証、WSL との食い違い）にも使用する。
+description: Git の設定（`git config`、`~/.gitconfig` など）を読み書きするコマンドを実行する前に、必ず使う。設定が効かない原因の調査、推奨設定の確認、設定に起因する Git の失敗（`Need to specify how to reconcile divergent branches`、`Filename too long`、改行の差分、WSL との食い違い）にも使う。
 license: MIT
 ---
 

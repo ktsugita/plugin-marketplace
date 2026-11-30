@@ -1,6 +1,6 @@
 ---
 name: hk
-description: git フック（pre-commit・pre-push）の管理ツールとして hk を選ぶ方針と、husky・lint-staged・pre-commit・lefthook などからの移行手順を定めるスキル。git フックを新しく導入するとき、既存のフック管理ツールを hk に置き換えるとき、または hk の公式スキル（hk-configure、hk-debug）を入れるときに使用する。
+description: git フックを新しく導入するとき、husky・lint-staged・pre-commit・lefthook などから hk に移行するとき、hk の公式スキル（hk-configure、hk-debug）を入れるときに使う。
 license: MIT
 ---
 

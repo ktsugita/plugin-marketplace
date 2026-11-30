@@ -1,6 +1,6 @@
 ---
 name: mise
-description: mise で、Node.js・Ruby・Go などのランタイムと CLI ツールの管理、`mise.toml` のタスクの定義と実行、環境変数の設定を行うときに使用する。
+description: mise でランタイムや CLI ツールを管理するとき、`mise.toml` のタスクや環境変数、`mise.lock` を扱うときに使う。
 license: MIT
 ---
 

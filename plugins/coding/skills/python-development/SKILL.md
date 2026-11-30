@@ -1,6 +1,6 @@
 ---
 name: python-development
-description: Python のコードの作成・編集、パッケージ管理、型チェック、テスト実行を行うときに使用する。Python 3.12 以降のバージョン別構文と、uv、ruff、ty、pytest のツールチェーンの指針を含む。
+description: Python のコードを作成・編集するとき、uv・ruff・ty・pytest でパッケージ管理・型チェック・テストを行うときに使う。
 license: MIT
 ---
 

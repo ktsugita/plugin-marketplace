@@ -1,6 +1,6 @@
 ---
 name: github-actions
-description: .github/workflows/ 配下のワークフローの作成・編集、GitHub Actions のセキュリティ対策（permissions、スクリプトインジェクション防止、ロックファイル actions.lock による依存の固定）、デバッグを行うときに使用する。
+description: GitHub Actions のワークフロー（`.github/workflows/`）や `actions.lock` を作成・編集するとき、ワークフローの失敗を調べるときに使う。
 license: MIT
 ---
 

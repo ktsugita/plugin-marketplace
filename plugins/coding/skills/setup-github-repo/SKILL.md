@@ -1,6 +1,6 @@
 ---
 name: setup-github-repo
-description: GitHub リポジトリの初期設定(Copilot のレビューを日本語にする指示、マージ設定、Dependabot、デフォルトブランチのルールセット、Description と使わない機能の整理)を整えるとき、`gh repo create` や設定を書き込むコマンドを実行する前に、必ず使用する。「新しいリポジトリを作る」「Copilot のレビューが英語で届く」と言われたとき、または既存のリポジトリの設定を点検するときにも使う。
+description: GitHub リポジトリを作る（`gh repo create`）前と、リポジトリの設定を書き込むコマンドを実行する前に、必ず使う。マージ設定、Dependabot、ルールセットを整えるとき、既存のリポジトリの設定を点検するとき、Copilot のレビューが英語で届くときにも使う。
 license: MIT
 ---
 
