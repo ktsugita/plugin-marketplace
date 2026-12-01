@@ -1,39 +1,6 @@
 # 環境変数と機密情報の管理（.env と mise.toml の使い分け）
 
-秘密と非秘密の使い分けの規則は、`SKILL.md` に従います。Python から `.env` を読むときは、`python-dotenv`（`uv add python-dotenv`）または `pydantic-settings`（`uv add pydantic-settings`）を使います。
-
-## `python-dotenv` による読み込み例
-
-スクリプトやシンプルなアプリケーションのエントリポイントで `load_dotenv()` を呼び出します。
-
-```python
-import os
-from dotenv import load_dotenv
-
-# .env ファイルから環境変数をロード（既存の環境変数は上書きしない）
-load_dotenv()
-
-api_key = os.getenv("API_KEY")
-```
-
-## `pydantic-settings` による型安全な設定管理例
-
-設定項目が多く型検証やデフォルト値が必要な場合は `pydantic-settings` を使用します。
-
-```python
-from pydantic_settings import BaseSettings, SettingsConfigDict
-
-
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
-
-    api_key: str
-    log_level: str = "INFO"
-    port: int = 8000
-
-
-settings = Settings()
-```
+秘密と非秘密の使い分けの規則は、`SKILL.md` に従います。Python から `.env` を読むときは、`python-dotenv`（`uv add python-dotenv`）を使います。設定項目が多く、型検証や既定値が必要なときは、`pydantic-settings`（`uv add pydantic-settings`）を使います。`load_dotenv()` は、既存の環境変数を上書きしません。
 
 ## `mise.toml` での設定例
 
