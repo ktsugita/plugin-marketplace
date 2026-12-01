@@ -11,7 +11,7 @@ license: MIT
 
 ## 層と実効値
 
-- 読み込み順は `system`、`global`、`local`（`.git/config`）、`worktree`（`extensions.worktreeConfig` が有効なときのみ）、`command`（`GIT_CONFIG_COUNT` 系の環境変数または `git -c`）で、後ろの層が勝ちます。複数値のキーは全層の値が有効です。
+- 複数値のキーは、全層の値が有効です。
 - `global` 層には `$XDG_CONFIG_HOME/git/config`（未設定なら `~/.config/git/config`）と `~/.gitconfig` の2ファイルがあり、両方あれば両方を読み、同じキーは `~/.gitconfig` が勝ちます。`--global` を付けた読み書きは1ファイルだけを対象にします。
 
 ## 読む
@@ -32,11 +32,9 @@ license: MIT
 
 設定が効かないときは、まず対象キーの実効値と出所を上のコマンドで引き、原因が分からなければ次の点を確認します。
 
-- 層どうしの衝突（`system` 層の値を `global` 層が上書きしている、など）。
 - `scope` が `command` なら、`GIT_CONFIG_*` 環境変数の有無。
 - `include` と `includeIf` の条件（`gitdir:` は末尾に `/` が必要。linked worktree では本体の `.git` に対して照合される。`worktree:` 条件は 2.56.0 以降）。
-- 呼ばれている Git の実体と設定ファイルの場所（`git version`、`type -a git` または `Get-Command git -All`、`git var GIT_CONFIG_GLOBAL`、`git var GIT_CONFIG_SYSTEM`）。利用者の問題環境（WSL、PowerShell など）がいまのシェルと違うときは、推測せずその環境で実行するコマンドを提示します。
-- 改行の問題なら属性（`git check-attr -a <path>`、`git ls-files --eol`）。
+- 設定ファイルの場所（`git var GIT_CONFIG_GLOBAL`、`git var GIT_CONFIG_SYSTEM`）。利用者の問題環境（WSL、PowerShell など）がいまのシェルと違うときは、推測せずその環境で実行するコマンドを提示します。
 
 層の影響を切り分けるときは、読み取り専用のコマンドに限り、`GIT_CONFIG_GLOBAL` を実在する空ファイルに、`GIT_CONFIG_NOSYSTEM=1` に差し替えて実行できます（Windows の不具合を避けるため `NUL` や `/dev/null` は指しません）。
 
@@ -54,8 +52,8 @@ license: MIT
 
 ### `local` 層に書く手順
 
-1. 現在の実効値と出所を確かめます。別の層から値が来ているときは出所を示し、利用者が「このリポジトリだけ」と望んだときだけ `local` 層で上書きします。
-2. 実行するコマンド（古い Git でも動く `git config --local <key> <value>` または `--unset`）と、元に戻すコマンドを示して利用者の確認を取ります。`--all` や `--unset-all` を伴う場合は消える行をすべて示します（複数値キーへの書き込みが終了コード 5 で失敗しても、勝手に `--all` に切り替えません）。
-3. 実行後に同じ問い合わせで実効値を確かめ、上位の環境変数などで上書きされていれば報告します。
+1. 現在の実効値と出所を確かめます。別の層から値が来ているときは出所を示し、利用者が「このリポジトリだけ」と望んだときだけ `local` 層で上書きします（上書きは確認を取ってから実行します）。
+2. `git config --local <key> <value>`（または `--unset`）で書きます。`--all` や `--unset-all` で複数行を消すときは、消える行をすべて示し、確認を取ってから実行します（複数値キーへの書き込みが終了コード 5 で失敗しても、勝手に `--all` に切り替えません）。
+3. 実行後に同じ問い合わせで実効値を確かめ、元に戻すコマンドを添えて報告します。上位の環境変数などで上書きされていれば、それも報告します。
 
 状態を変える Git 操作で、承認なしに `git -c` や `GIT_CONFIG_*` を使って設定や認証経路を上書きしません（`-c commit.gpgsign=false`、`-c core.hooksPath=...` など）。
