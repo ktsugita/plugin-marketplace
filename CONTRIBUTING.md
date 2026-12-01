@@ -34,9 +34,9 @@
 ## スキルを足す・直す
 
 - スキルは `plugins/<プラグイン>/skills/<名前>/SKILL.md` に置く。フロントマターの `name` はディレクトリ名と同じにする。
-- `description` には、何をするスキルかと、どんなときに使うかを書く。
+- `description` には、読み込みのきっかけだけを書く。
 - 編集者に向けた文章は日本語で書く。コード、コマンド、識別子、ファイル名は原文のままにする。
-- `coding` のスキルは、`mattpocock-skills` を必須にしない。入っていれば使い、入っていなくても動くように書く。
+- `coding` のスキルの書き方は、`.claude/skills/marketplace-maintenance/SKILL.md` に従う。
 
 ## 上流のスキルを取り込む・更新する
 
