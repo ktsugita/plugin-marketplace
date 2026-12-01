@@ -7,7 +7,7 @@ Python 3.12 で導入された構文（PEP 695 型パラメータなど）に加
 
 ### 1. 厳格な型絞り込み (`typing.TypeIs` / PEP 742)
 
-型ナローイングを行うユーザー定義関数には、`TypeGuard` ではなく `TypeIs` を使ってください。`TypeIs` は、真の場合だけでなく偽の場合の型絞り込みも、型チェッカーに伝えます（`def is_str(val: object) -> TypeIs[str]:`）。
+型ナローイングを行うユーザー定義関数には、`TypeGuard` より `TypeIs` を優先してください。`TypeIs` は、真の場合だけでなく偽の場合の型絞り込みも、型チェッカーに伝えます（`def is_str(val: object) -> TypeIs[str]:`）。ただし、`TypeIs` の絞り込み後の型は、入力の型に代入できる型でなければなりません。満たさない場合（`list` は不変なので、`list[object]` を `list[str]` に絞る関数など）は、`TypeGuard` を使います。
 
 ### 2. 非推奨 API の宣言 (`warnings.deprecated` / PEP 702)
 
