@@ -10,7 +10,7 @@ license: MIT
 
 ## 前提と確認
 
-- 読み取り（`gh auth status`、`gh repo view`、`gh api` の GET）はすぐ実行します。対話式の `gh auth login` は提示だけにし、`gh auth token` や `--show-token` は使いません。
+- 対話式の `gh auth login` は提示だけにし、`gh auth token` や `--show-token` は使いません。
 - 書き込み（`gh repo create`、`gh repo edit`（`--visibility` を含む）、`gh api` の PATCH / POST / PUT、`.github/` のファイル追加と commit / push）は、送り先のリポジトリと変更内容を示して確認を取ってから実行します。
 - 新しく作るときは、`gh repo create <名前> --private --clone` でまず非公開として作り、公開への切り替えを求められたときは `references/go-public.md` に従います。
 
@@ -28,8 +28,6 @@ license: MIT
 | ルールセット | `gh api repos/<owner>/<repo>/rulesets` に同名またはデフォルトブランチ対象のものがあれば、`rulesets/<id>` で `conditions`・`rules`・`bypass_actors` を `references/ruleset.json` と比較する | なければ POST で作成し、中身が違えば差分を示して PUT で更新する |
 | リポジトリの見せ方 | `gh repo view <owner>/<repo> --json description,homepageUrl,repositoryTopics,hasWikiEnabled,hasProjectsEnabled` で、Description が空でないか、Wiki と Projects を使っているか | 下の「リポジトリの見せ方の注意点」に従う |
 
-- Copilot のコードレビューが `AGENTS.md` を読むのは、GitHub.com 上のレビューだけです。IDE 上のレビューにも日本語の指示を効かせたいときは、`.github/copilot-instructions.md` も置きます。
-
 ### マージ設定のコマンド
 
 ```sh
@@ -40,7 +38,7 @@ gh api -X PATCH repos/<owner>/<repo> \
 
 ### ルールセットの注意点
 
-導入前に次の4点を伝えて確認を取ります。
+導入前に次の2点を伝えて確認を取ります。
 
 - `main` への直接 push、force push、削除が禁止され、変更は PR 経由の squash マージに限定される。
 - 必須承認数は 0 人のため、1人のリポジトリでも PR を通せばマージできる。
@@ -57,13 +55,12 @@ CODEOWNERS は、上の表の項目に入れません。足りない項目とし
 
 - メンテナーが 2 人以上いるとき、または外部の人の PR を受け付けるときだけ、`.github/CODEOWNERS` を提案します。メンテナーが 1 人で、外部の人の PR も受け付けないリポジトリでは提案しません。GitHub は PR の作成者本人にレビューを依頼しないため、依頼先が作成者だけになり、効果がないからです。
 - 提案するときは、担当する範囲とオーナー（ユーザー名またはチーム名）を利用者に尋ね、推測しません。確認を取って置きます。ファイルの追加は PR で進められるため、管理者の権限がなくてもできます。
-- `references/ruleset.json` の `require_code_owner_review` は `false` のままにします。`true` にすると、オーナーの承認がなければマージできません。PR の作成者は自分の PR を承認できないため、メンテナーが 1 人のときは、バイパスできる権限（このルールセットでは管理者）がなければ自分の PR をマージできません。管理者でも、承認を得ないバイパスが毎回必要になります。CODEOWNERS を置いても、必須化は別の判断にします。
+- `references/ruleset.json` の `require_code_owner_review` は `false` のままにします。`true` にすると、メンテナーが 1 人のとき、PR の作成者は自分の PR を承認できないため、バイパスの権限（このルールセットでは管理者）がなければマージできなくなります。CODEOWNERS を置いても、必須化は別の判断にします。
 
 ### リポジトリの見せ方の注意点
 
 - Description: 空なら、README の冒頭から 1 行の文面を下書きして示し、確認を取ります。言語は README に合わせます。`gh repo edit <owner>/<repo> --description "<文面>"` で設定します。
 - Topics: 広く使ってもらうリポジトリのときだけ候補を示します。主に自分用のリポジトリでは、利用者が求めたときだけ付けます。
-- Website: 公開しているサイトがなければ空のままにします。
 - Wiki と Projects: README や `docs/` に文書を集めていて、Wiki と Projects を使っていないときだけ、無効にすることを提案します。使っているかどうかは利用者に尋ねます。`gh repo edit <owner>/<repo> --enable-wiki=false --enable-projects=false` で無効にします。Issue は無効にしません。無効にしてもページは消えず、`--enable-wiki=true --enable-projects=true` で有効に戻せます。
 
 ## 管理者の権限がない場合
@@ -72,5 +69,4 @@ CODEOWNERS は、上の表の項目に入れません。足りない項目とし
 
 ## 他のスキルへの案内
 
-- commit と push は `git`、PR は `github-pr`、Issue は `github-issue`、CI のワークフローは `github-actions`。
 - Issue のラベル、`AGENTS.md`、`GLOSSARY.md` の整備は、`mattpocock-skills` が入っていれば `setup-matt-pocock-skills` を使い、入っていなければこのスキルでは扱わないことを伝えます。
