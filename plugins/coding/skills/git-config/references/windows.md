@@ -2,16 +2,12 @@
 
 Windows か WSL の Git の問題を扱うときに読みます。読み書きの規則は `SKILL.md` に従います。
 
-Git のコマンドは、PowerShell、cmd、Git Bash で同じ形で書きます。どれも同じ `git.exe` を動かすためです。環境ごとに変わるのは、どの git が呼ばれているかの確認だけで、cmd では `where git` を使います（PowerShell と Git Bash、WSL は `SKILL.md` の診断のとおり）。
-
 ## 環境の確認
 
 - global 層の場所は、環境変数 `HOME`、`HOMEDRIVE`+`HOMEPATH`、`USERPROFILE` の順で決まります。`XDG_CONFIG_HOME` があれば、それが global 層の1つ目のファイルの場所です。
 - Git for Windows は、`XDG_CONFIG_HOME` が未設定か空のとき、`%APPDATA%\Git\config` があればそれを1つ目のファイルとして使い、`~/.config/git/config` を無視します。
 - system 層は、既定のインストール先では `C:/Program Files/Git/etc/gitconfig` です。場所の正は `git var GIT_CONFIG_SYSTEM` が返すパスで、インストール先を変えた環境や portable 版では別の場所です。インストーラが選択に応じて `core.autocrlf`、`core.symlinks`、`credential.helper`、`pull.rebase`、`init.defaultBranch` などを書きます。同じキーが global 層にもあれば global 層が勝つので、インストーラの選択が実効値とは限りません。
 - PATH 上の `bash` が WSL のものになっていることがあります。PowerShell で `bash` と打つと Git Bash ではなく WSL に入るので、Git Bash は、Git のインストール先の `bin\bash.exe`（既定は `C:\Program Files\Git\bin\bash.exe`）を指定して起動します。
-- 層を切り分けるために `GIT_CONFIG_GLOBAL` を差し替えるとき、`NUL` を指す方法は 2.56.0.windows.1 で壊れていて、2.56.0.windows.2 で修正されました（2026-10、Git for Windows 2.56.0.windows.2 のリリースノートで確認）。版を問わず、実在する空のファイルを指します。
-- `git var GIT_CONFIG_GLOBAL` が Windows のパス（`C:/...`）を返せば Windows の git.exe、`/home/<user>/...` を返せば WSL の git です。
 
 ## 症状から原因を引く
 
@@ -60,11 +56,7 @@ Git のコマンドは、PowerShell、cmd、Git Bash で同じ形で書きます
 
 直すコマンドは、提示だけです。
 
-### 6. Windows と WSL で設定が違う
-
-環境の取り違えです。`SKILL.md` の診断に従い、問題の環境で実行するコマンドを提示します。WSL 側の詳細は、下の「WSL」にあります。
-
-### 7. `core.filemode` や `core.ignorecase` が環境で食い違う
+### 6. `core.filemode` や `core.ignorecase` が環境で食い違う
 
 この2つは、`git init` と `git clone` が作成時の環境を調べて local 層に書きます。Windows で作ったリポジトリを WSL から開くと、作成時の値のままです。`/mnt/c`（drvfs）の上では `core.filemode=false`、`core.ignorecase=true` で、WSL の ext4 では `core.filemode=true` です。
 
