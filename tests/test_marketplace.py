@@ -12,10 +12,6 @@ PUBLIC_TEXT_ROOTS = [
     ".claude-plugin",
     ".claude/skills",
     "docs",
-    "README.md",
-    "CONTRIBUTING.md",
-    "GLOSSARY.md",
-    "AGENTS.md",
 ]
 TEXT_SUFFIXES = {".md", ".json", ".toml", ".yml", ".yaml", ".pkl", ".ps1", ".psd1", ".py"}
 
@@ -25,7 +21,8 @@ OLD_REPOSITORY = "bnba-" + "infra"
 
 
 def public_text_files() -> list[Path]:
-    files: list[Path] = []
+    # ルート直下の文書(README.md、UPSTREAM.md など)は、すべて対象にする。
+    files: list[Path] = list(ROOT.glob("*.md"))
     for name in PUBLIC_TEXT_ROOTS:
         path = ROOT / name
         if path.is_file():

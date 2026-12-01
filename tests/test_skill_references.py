@@ -5,31 +5,54 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_DIRS = sorted(p.parent for p in ROOT.glob("plugins/*/skills/*/SKILL.md"))
-REFERENCE_PATH = re.compile(r"references/([A-Za-z0-9_.-]+\.[A-Za-z]+)")
+SKILLS_BY_NAME = {d.name: d for d in SKILL_DIRS}
+
+# 「`git` スキルの `references/conflict.md`」のように、他のスキルを明示した参照は、そのスキルの
+# references/ で解決する。それ以外の参照は、書かれているスキルの references/ で解決する。
+MENTION = re.compile(
+    r"(?:`(?P<skill>[A-Za-z0-9-]+)` スキルの )?`?references/(?P<file>[A-Za-z0-9_.-]+\.[A-Za-z]+)"
+)
 
 
-def skill_text(skill_dir: Path) -> str:
-    """SKILL.md と references/ の全ファイルの本文を、つないで返す。"""
-    files = [skill_dir / "SKILL.md", *sorted((skill_dir / "references").glob("*"))]
-    return "\n".join(f.read_text(encoding="utf-8") for f in files if f.is_file())
+def source_files(skill_dir: Path) -> list[Path]:
+    references = sorted((skill_dir / "references").glob("*"))
+    return [skill_dir / "SKILL.md", *(f for f in references if f.is_file())]
 
 
-def all_reference_names() -> set[str]:
-    return {f.name for d in SKILL_DIRS for f in (d / "references").glob("*") if f.is_file()}
+def mentions(skill_dir: Path) -> list[tuple[Path, str, str]]:
+    """(参照を書いたファイル, 参照先のスキル名, 参照先のファイル名) を返す。"""
+    found = []
+    for source in source_files(skill_dir):
+        for match in MENTION.finditer(source.read_text(encoding="utf-8")):
+            found.append((source, match["skill"] or skill_dir.name, match["file"]))
+    return found
 
 
-# 他のスキルの references/ を指す記述(例: github-pr から git の conflict.md)もあるので、
-# 存在の確認は、どのスキルの references/ にあるかで行う。
+ALL_MENTIONS = [m for d in SKILL_DIRS for m in mentions(d)]
+
+
 @pytest.mark.parametrize("skill_dir", SKILL_DIRS, ids=lambda d: d.name)
 def test_mentioned_references_exist(skill_dir: Path) -> None:
-    mentioned = set(REFERENCE_PATH.findall(skill_text(skill_dir)))
+    missing = []
+    for _source, owner, name in mentions(skill_dir):
+        owner_dir = SKILLS_BY_NAME.get(owner)
+        if owner_dir is None or not (owner_dir / "references" / name).is_file():
+            missing.append(f"{owner}/references/{name}")
 
-    assert mentioned <= all_reference_names()
+    assert not missing
 
 
 @pytest.mark.parametrize("skill_dir", SKILL_DIRS, ids=lambda d: d.name)
 def test_every_reference_is_mentioned(skill_dir: Path) -> None:
-    references = {f.name for f in (skill_dir / "references").glob("*") if f.is_file()}
-    mentioned = set(REFERENCE_PATH.findall(skill_text(skill_dir)))
+    unmentioned = []
+    for reference in sorted((skill_dir / "references").glob("*")):
+        if not reference.is_file():
+            continue
+        # 自分自身からの参照は数えない。他のスキルからの参照は数える。
+        if not any(
+            owner == skill_dir.name and name == reference.name and source != reference
+            for source, owner, name in ALL_MENTIONS
+        ):
+            unmentioned.append(reference.name)
 
-    assert references <= mentioned
+    assert not unmentioned
