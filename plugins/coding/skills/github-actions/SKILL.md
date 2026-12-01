@@ -6,7 +6,7 @@ license: MIT
 
 # GitHub Actions の規約とデバッグ
 
-ワークフローを作成・編集したら、セキュリティと信頼性の必須原則を適用し、最後に `jactionlint` で検証します。
+ワークフローを作成・編集したら、次の原則を適用し、最後に `jactionlint` で検証します。
 
 ## 必須の原則（セキュリティ・信頼性）
 
@@ -28,20 +28,14 @@ license: MIT
 
 ### 3. ワークフローの依存をロックファイルで固定する
 
-タグ（`@v4` など）やブランチは付け替えられうるため、[gh-actions-lock](https://github.com/github/gh-actions-lock) で、直接・間接のすべてのアクションを検証済みの commit に固定し、`.github/workflows/actions.lock`（Workflow Lockfiles）に記録します。`uses:` は、ロックファイルが対象とする参照では、読みやすいタグのまま書き、commit SHA には書き換えません。ロックファイルの対象外の参照は、従来どおり完全な commit SHA で固定し、版をコメントに残します（`uses: owner/repo/.github/workflows/x.yml@<commit-sha> # vX.Y.Z`）。次が該当します。
+タグ（`@v4` など）やブランチは付け替えられうるため、[gh-actions-lock](https://github.com/github/gh-actions-lock) で、直接・間接のすべてのアクションを検証済みの commit に固定し、`.github/workflows/actions.lock`（Workflow Lockfiles）に記録します。`uses:` は、ロックファイルが対象とする参照では、読みやすいタグのまま書き、commit SHA には書き換えません（commit は `actions.lock` が固定するため、workflow 側の SHA 固定は不要です）。ただし `gh actions-lock` は、初めて固定するとき、`v4` のような部分バージョンを `v4.2.1` のような完全なタグに書き換えるので、差分で確かめます。ロックファイルの対象外の参照は、ロックファイルでは固定されず、タグの付け替えを検知できないため、従来どおり完全な commit SHA で固定し、版をコメントに残します（`uses: owner/repo/.github/workflows/x.yml@<commit-sha> # vX.Y.Z`）。次が該当します。
 - 別のリポジトリの再利用可能ワークフロー（`jobs.<id>.uses`）。
 - GitHub Enterprise Server 上のワークフロー。gh-actions-lock が対応していません。
 - コンテナイメージ。`@sha256:` の digest で固定します。
 
-```bash
-gh extension install github/gh-actions-lock
-gh actions-lock            # 固定して actions.lock を書く
-gh actions-lock --verify   # 確認する(書き込まない)
-```
-
 - ワークフローを追加したときと、`uses:` を手で変えたときは `gh actions-lock` を再実行し、`actions.lock` を同じ commit に含めます。
-- ロックファイルを導入済みのワークフローでは、Dependabot が同じ PR で `actions.lock` を更新します。PR に `actions.lock` の変更が含まれないときだけ、再実行します。バージョン更新は、引き続き `.github/dependabot.yml`（`package-ecosystem: github-actions`、`cooldown: default-days: 7`）に任せます。
-- CI では `gh actions-lock --verify` を実行します。`--verify-local` はロックファイルに記載があるかしか見ないため、CI の代わりになりません。公式の `verify-lockfile.yml` を取り込むときは、タグの付け替えを検知する定期実行のために、`on:` に `schedule:` を自分で足します（実ファイルには書かれていません）。
+- ロックファイルを導入済みのワークフローでは、Dependabot が同じ PR で `actions.lock` を更新します。PR に `actions.lock` の変更が含まれないときだけ、再実行します。バージョン更新は、引き続き `.github/dependabot.yml` に任せます（設定は `setup-github-repo` スキルに従います）。
+- CI では `gh actions-lock --verify` を実行します。`--verify-local` はロックファイルに記載があるかしか見ないため、CI の代わりになりません。公式の `verify-lockfile.yml` の `on:` は `pull_request` と `main` への push だけで、PR のないときに起きるタグの付け替えを検知できないため、取り込むときは `schedule:` を自分で足します。
 - `--accept-moved` は、固定した commit が履歴から消えた理由を人が確かめてから使います。CI や定期実行などの自動化では使いません。改ざんされた固定を黙って受け入れてしまうためです。
 
 コマンドの全体、findings の読み方、`local-action` への対処、ロックファイルの対象外、対応する環境と版は、公式スキル `gh-actions-lock` に従います。入っていなければ、`gh skill install github/gh-actions-lock` での導入を利用者に提案し（自分では導入しません）、導入されるまでは[公式の README](https://github.com/github/gh-actions-lock#readme) を読みます。
@@ -66,8 +60,6 @@ gh actions-lock --verify   # 確認する(書き込まない)
 
 ## 静的解析（`jactionlint`）とデバッグ
 
-- **静的解析**: [jactionlint](https://github.com/jdx/jactionlint)（`mise use jactionlint`）でワークフロー、composite action、`dependabot.yml` の構文・型・セキュリティ問題を検証します。git フックに組み込むときは `hk` 2.6.0 以上の `Builtins.jactionlint` を使います（`hk.pkl` の `amends` / `import` の参照先の版も 2.6.0 以上であることを確かめます。`hk` スキルを参照）。
+- **静的解析**: [jactionlint](https://github.com/jdx/jactionlint)（`mise use jactionlint`）でワークフロー、composite action、`dependabot.yml` の構文・型・セキュリティ問題を検証します。git フックに組み込むときは `hk` の `Builtins.jactionlint` を使います（`hk.pkl` の `amends` / `import` の参照先の版が古いと `Builtins.jactionlint` がないので、版を確かめます。`hk` スキルを参照）。
 - **ロックファイルの検証**: git フックには `gh actions-lock --verify-local` を載せられます。ネットワークを使わず、`uses:` ごとに `actions.lock` の記載があるかを確かめます。記載の中身が信頼できるかは見ないため、CI の `--verify` の代わりにはなりません。
-- **デバッグ**:
-  - 失敗ログの確認: `gh run list`、`gh run view <run_id> --log-failed`、`gh run watch <run_id>`。
-  - デバッグ再実行: `gh run rerun <run_id> --debug`（継続的に出す場合はリポジトリの Actions 変数 `ACTIONS_STEP_DEBUG=true` / `ACTIONS_RUNNER_DEBUG=true` を一時設定し、調査後に削除する）。
+- **デバッグ**: 失敗は `gh run view <run_id> --log-failed` で読み、再実行は `gh run rerun <run_id> --debug` で詳細ログを出します。継続的に出す場合は、リポジトリの Actions 変数 `ACTIONS_STEP_DEBUG=true` / `ACTIONS_RUNNER_DEBUG=true` を一時設定し、調査後に削除します。
