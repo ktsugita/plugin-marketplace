@@ -3,15 +3,6 @@
 Python 3.14 環境を対象とするコード開発での構文と機能のガイドラインです。
 Python 3.12 および 3.13 で導入された構文に加えて、以下の最新機能を適用します。
 
-## 設定
-
-`pyproject.toml` の `requires-python` で対象バージョンを指定します（Ruff は `requires-python` から推論するため、`target-version` は書きません）。
-
-```toml
-[project]
-requires-python = ">=3.14"
-```
-
 ## 構文および機能の適用指針
 
 ### 1. アノテーションの遅延評価 (PEP 649 / 749)

@@ -3,15 +3,6 @@
 Python 3.15 環境を対象とするコード開発での構文と機能のガイドラインです。
 Python 3.12、3.13、3.14 で導入された構文に加えて、以下の最新機能を適用します。
 
-## 設定
-
-`pyproject.toml` の `requires-python` で対象バージョンを指定します（Ruff は `requires-python` から推論するため、`target-version` は書きません）。
-
-```toml
-[project]
-requires-python = ">=3.15"
-```
-
 ## 構文および機能の適用指針
 
 ### 1. 明示的な遅延インポート (`lazy` / PEP 810)
