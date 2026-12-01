@@ -21,4 +21,4 @@ sudo apt-get update && sudo apt-get install -y powershell
 
 - 手順は更新されるので、細部は Learn（https://learn.microsoft.com/powershell/scripting/install/installing-powershell）で確かめます。
 - OS のパッケージ（apt、rpm など）は、依存（libicu など）も引きます。tar.gz を展開する方法（mise の導入を含む）では、libicu が無い最小の Linux で、`pwsh` が起動時に止まります。そのときは、ディストリビューションのパッケージマネージャーで libicu を入れます。`DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` でも起動しますが、カルチャが空になり、日付や並べ替えなどの挙動が変わりえるので、globalization を使わないと確かめたプロジェクトでだけ使います。
-- 手元、フック、CI で `pwsh` の版を固定したいプロジェクトでは、mise で入れる手もあります。`[tools]` と `mise.lock` の書き方は、`mise` スキルの「PowerShell との連携」に従います。
+- 手元、フック、CI で `pwsh` の版を固定したいプロジェクトでは、mise で入れる手もあります。`[tools]` と `mise.lock` の書き方は、`mise` スキルの「他ツールとの連携」の PowerShell の項に従います。
