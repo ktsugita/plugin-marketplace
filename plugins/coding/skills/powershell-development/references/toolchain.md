@@ -100,13 +100,6 @@ postinstall = "mise run deps"
 - `pwsh` が PATH に無いと、hook 全体が中断されます（他のステップも `aborted` になります）。フックを登録する前に、`pwsh` が PATH にあることを確かめます。
 - フックの登録は、`hk` スキルが使える場合はそれに従います。使えない場合は hk の公式ドキュメント（https://hk.jdx.dev/）を参照します。
 
-### `python-development` との違い
-
-`python-development` スキルが使えるプロジェクトと形が違う点が2つあります。
-
-- hk に PowerShell の Builtins が無いので、Group と `prefix` を使わず、ステップを自分で書きます。
-- PSScriptAnalyzer と Pester は mise の `[tools]` の外（PSGallery）にあり、`psresources.psd1` で固定します。Python の ruff、ty、pytest は `uv.lock` で固定します。
-
 ## ラッパーの実装例
 
 どちらも、規約の「先頭の3行」から始めます。導入済みの版が `psresources.psd1` と一致するかを `Import-Module -RequiredVersion` で検査し、不一致なら `mise run deps` を促して失敗します。
@@ -264,6 +257,6 @@ jobs:
         shell: bash
 ```
 
-- GitHub のホステッドランナーには `pwsh` が入っているので、CI では何も足しません。ランナーの `pwsh` が `#Requires` の版を満たさないときは、ラッパーが止まります。`ubuntu-24.04-arm` のような古い image を使っているなら、新しい image（`ubuntu-26.04-arm` など）への更新を先に勧めます。更新できないときは、mise の `[tools]` に `powershell` を足します。`jdx/mise-action` は PATH の先頭に足すので、mise の `pwsh` が優先されます。
-- ランナーには Pester と PSScriptAnalyzer も事前に入っていますが、版が固定した版と違うことがあります（Pester は 5 系）。`psresources.psd1` の版を入れ直し、ラッパーが `-RequiredVersion` で読みます。
+- GitHub のホステッドランナーには `pwsh` が入っているので、CI では何も足しません。ランナーの `pwsh` が `#Requires` の版を満たさないときは、ラッパーが止まります。古い image を使っているなら、新しい image への更新を先に勧めます。更新できないときは、mise の `[tools]` に `powershell` を足します。`jdx/mise-action` は PATH の先頭に足すので、mise の `pwsh` が優先されます。
+- ランナーには Pester と PSScriptAnalyzer も事前に入っていますが、版が固定した版と違うことがあります。`psresources.psd1` の版を入れ直し、ラッパーが `-RequiredVersion` で読みます。
 - Pester の結果ファイル（NUnit、JUnit）は既定では出しません。レポートが要るプロジェクトは、`TestResult` を有効にして自分で足します。

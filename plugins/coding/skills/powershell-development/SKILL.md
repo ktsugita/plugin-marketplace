@@ -42,7 +42,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 - 入口スクリプトと公開関数には `[CmdletBinding()]`、型つき `param`、`.SYNOPSIS` と `.EXAMPLE` を含むコメントベースヘルプを付け、オブジェクトを返す公開関数には `[OutputType()]` を付けます。
 - 関数はオブジェクトを直接返し（`Write-Output` は書かない）、ログには `Write-Verbose` / `Write-Warning` / `Write-Information`、致命的エラーには `throw` を使います。
-- パスは `Join-Path` と `$PSScriptRoot` で組み立て、外部入力パスは `-LiteralPath` で渡します。OS 分岐には `$IsWindows` / `$IsLinux` / `$IsMacOS` を使います。
+- 外部入力パスは `-LiteralPath` で渡します。OS 分岐には `$IsWindows` / `$IsLinux` / `$IsMacOS` を使います。
 - モジュールの公開関数は `.psd1` の `FunctionsToExport` に完全一致で列挙し、`.psm1` 側には `Export-ModuleMember` を書きません（公開リストを1か所に保つため）。
 
 ### 3. 文字コード（BOM）
