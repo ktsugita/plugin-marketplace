@@ -24,7 +24,7 @@ uv = "latest"
 
 [tasks."deps:upgrade"]
 description = "このプロジェクトの依存ツールを最新に更新し、mise.lock を更新する"
-run = ["mise upgrade --local", "mise lock --bump", "uv sync --upgrade"]
+run = ["mise upgrade --no-global", "uv sync --upgrade"]
 
 [tasks.check]
 description = "リポジトリ全体を hk で点検し、テストを走らせる"
