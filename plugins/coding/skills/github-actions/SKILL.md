@@ -60,6 +60,6 @@ license: MIT
 
 ## 静的解析（`arbitre`）とデバッグ
 
-- **静的解析**: [arbitre](https://github.com/jdx/arbitre)（`mise use arbitre`）でワークフロー、composite action、`dependabot.yml` の構文・型・セキュリティ問題を検証します。git フックに組み込むときは、`hk` の組み込みステップに `Builtins.arbitre` があればそれを使います（`hk.pkl` の `amends` / `import` の参照先の版が古いとないので、版を確かめます。`hk` スキルを参照）。なければ、`hk.pkl` に自前のステップを書きます。`check` は `arbitre --format gcc {{files}}`、`check_diff` は `hk util sarif-diff -- arbitre --format sarif {{files}}`、`fix` は `arbitre --fix {{files}}` とし、`diagnostic_format = "gcc"` を指定します。
+- **静的解析**: [arbitre](https://github.com/jdx/arbitre)（`mise use arbitre`）でワークフロー、composite action、`dependabot.yml` の構文・型・セキュリティ問題を検証します。git フックに組み込むときは、`hk` に arbitre の組み込みステップがあればそれを使い、なければ `hk.pkl` に自前のステップを書きます（組み込みステップの有無は `hk.pkl` の `amends` / `import` の参照先の版で変わるので、版を確かめます。`hk` スキルを参照）。
 - **ロックファイルの検証**: git フックには `gh actions-lock --verify-local` を載せられます。ネットワークを使わず、`uses:` ごとに `actions.lock` の記載があるかを確かめます。記載の中身が信頼できるかは見ないため、CI の `--verify` の代わりにはなりません。
 - **デバッグ**: 失敗は `gh run view <run_id> --log-failed` で読み、再実行は `gh run rerun <run_id> --debug` で詳細ログを出します。継続的に出す場合は、リポジトリの Actions 変数 `ACTIONS_STEP_DEBUG=true` / `ACTIONS_RUNNER_DEBUG=true` を一時設定し、調査後に削除します。
