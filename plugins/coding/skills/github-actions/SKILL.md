@@ -6,7 +6,7 @@ license: MIT
 
 # GitHub Actions の規約とデバッグ
 
-ワークフローを作成・編集したら、次の原則を適用し、最後に `jactionlint` で検証します。
+ワークフローを作成・編集したら、次の原則を適用し、最後に `arbitre` で検証します。
 
 ## 必須の原則（セキュリティ・信頼性）
 
@@ -58,8 +58,8 @@ license: MIT
 - **`workflow_dispatch`**: 手動再実行や検証が必要なワークフローには `on:` に `workflow_dispatch:` を含めます。
 - **AWS 認証**: 長期アクセスキーをシークレットに置かず、`aws-actions/configure-aws-credentials` と OIDC（`permissions: id-token: write, contents: read`）で一時認証情報を取得します。
 
-## 静的解析（`jactionlint`）とデバッグ
+## 静的解析（`arbitre`）とデバッグ
 
-- **静的解析**: [jactionlint](https://github.com/jdx/jactionlint)（`mise use jactionlint`）でワークフロー、composite action、`dependabot.yml` の構文・型・セキュリティ問題を検証します。git フックに組み込むときは `hk` の `Builtins.jactionlint` を使います（`hk.pkl` の `amends` / `import` の参照先の版が古いと `Builtins.jactionlint` がないので、版を確かめます。`hk` スキルを参照）。
+- **静的解析**: [arbitre](https://github.com/jdx/arbitre)（`mise use arbitre`）でワークフロー、composite action、`dependabot.yml` の構文・型・セキュリティ問題を検証します。git フックに組み込むときは、`hk` に arbitre の組み込みステップがあればそれを使い、なければ `hk.pkl` に自前のステップを書きます（組み込みステップの有無は `hk.pkl` の `amends` / `import` の参照先の版で変わるので、版を確かめます。`hk` スキルを参照）。
 - **ロックファイルの検証**: git フックには `gh actions-lock --verify-local` を載せられます。ネットワークを使わず、`uses:` ごとに `actions.lock` の記載があるかを確かめます。記載の中身が信頼できるかは見ないため、CI の `--verify` の代わりにはなりません。
 - **デバッグ**: 失敗は `gh run view <run_id> --log-failed` で読み、再実行は `gh run rerun <run_id> --debug` で詳細ログを出します。継続的に出す場合は、リポジトリの Actions 変数 `ACTIONS_STEP_DEBUG=true` / `ACTIONS_RUNNER_DEBUG=true` を一時設定し、調査後に削除します。

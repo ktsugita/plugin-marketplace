@@ -25,9 +25,33 @@ local python = new Group {
     }
 }
 
+// hk の組み込みステップには arbitre(jactionlint v3 の改名後の名前)がまだないので、
+// Builtins.jactionlint と同じ定義を、コマンド名だけ arbitre に替えて書く。
+// 組み込みステップに arbitre が入ったら、そちらに戻す。
+local arbitre = new Step {
+    glob = List(".github/workflows/*.y*ml", ".github/actions/**/action.y*ml", ".github/dependabot.y*ml")
+    batch = true
+    diagnostic_format = "gcc"
+    check = new CommandSpec {
+        command = new Command { argv = List("arbitre", "--format", "gcc", "{{files}}") }
+        effect = "read"
+    }
+    // SARIF に含まれる修正から、hk がパッチを作る
+    check_diff = new CommandSpec {
+        command = new Command {
+            argv = List("hk", "util", "sarif-diff", "--", "arbitre", "--format", "sarif", "{{files}}")
+        }
+        effect = "read"
+    }
+    fix = new CommandSpec {
+        command = new Command { argv = List("arbitre", "--fix", "{{files}}") }
+        effect = "write"
+    }
+}
+
 local linters = new Mapping {
     ["python"] = python
-    ["jactionlint"] = Builtins.jactionlint
+    ["arbitre"] = arbitre
     ["validate"] = new Step {
         glob = List(".claude-plugin/**", "plugins/**")
         check = "mise run validate"
