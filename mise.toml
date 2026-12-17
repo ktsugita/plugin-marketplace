@@ -19,7 +19,7 @@ postinstall = "hk install --mise"
 [tools]
 gh = "latest"
 hk = { version = "latest", workflow = "release.yml" }
-jactionlint = "latest"
+arbitre = "latest"
 uv = "latest"
 
 [tasks."deps:upgrade"]
