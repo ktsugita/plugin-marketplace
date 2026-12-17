@@ -13,15 +13,17 @@ bash 版:
 
 ```bash
 repo="$1"; pr="$2"
-fail() { echo "error: $1 が失敗しました" >&2; echo error; exit 1; }
+# gh は標準エラーに案内文を毎回出すため、標準エラーは失敗したときだけ出す
+err=$(mktemp); trap 'rm -f "$err"' EXIT
+fail() { cat "$err" >&2; echo "error: $1 が失敗しました" >&2; echo error; exit 1; }
 reviewed() {
   n=$(gh pr view "$pr" -R "$repo" --json reviews \
-    --jq '[.reviews[] | select(.author.login == "copilot-pull-request-reviewer")] | length') || fail "gh pr view"
+    --jq '[.reviews[] | select(.author.login == "copilot-pull-request-reviewer")] | length' 2>"$err") || fail "gh pr view"
   [ "$n" -gt 0 ]
 }
 requested() {
   out=$(gh api "repos/$repo/issues/$pr/timeline?per_page=100" \
-    --jq '.[] | select(.event == "review_requested" and .requested_reviewer.login == "Copilot") | .event') || fail "gh api"
+    --jq '.[] | select(.event == "review_requested" and .requested_reviewer.login == "Copilot") | .event' 2>"$err") || fail "gh api"
   [ -n "$out" ]
 }
 while [ "$SECONDS" -lt 600 ]; do
@@ -40,28 +42,40 @@ PowerShell 版（jq の式に `"` を含めると、Windows PowerShell 5.1 で�
 
 ```powershell
 param([string]$Repo, [int]$Pr)
+# gh は標準エラーに案内文を毎回出すため、標準エラーは失敗したときだけ出す
+$errFile = New-TemporaryFile
 # 関数の中の出力は戻り値になるため、Console に直接書く
-function Write-WaitError([string]$Command) { [Console]::Error.WriteLine("error: $Command が失敗しました"); [Console]::Out.WriteLine('error'); exit 1 }
+function Write-WaitError([string]$Command) {
+    [Console]::Error.WriteLine((Get-Content $errFile -Raw))
+    [Console]::Error.WriteLine("error: $Command が失敗しました"); [Console]::Out.WriteLine('error'); exit 1
+}
 function Test-Reviewed {
-    $json = gh pr view $Pr -R $Repo --json reviews
+    $json = gh pr view $Pr -R $Repo --json reviews 2>$errFile
     if ($LASTEXITCODE -ne 0) { Write-WaitError 'gh pr view' }
     @(($json | ConvertFrom-Json).reviews | Where-Object { $_.author.login -eq 'copilot-pull-request-reviewer' }).Count -gt 0
 }
 function Test-Requested {
-    $json = gh api "repos/$Repo/issues/$Pr/timeline?per_page=100"
+    $json = gh api "repos/$Repo/issues/$Pr/timeline?per_page=100" 2>$errFile
     if ($LASTEXITCODE -ne 0) { Write-WaitError 'gh api' }
     @(($json | ConvertFrom-Json) | Where-Object { $_.event -eq 'review_requested' -and $_.requested_reviewer.login -eq 'Copilot' }).Count -gt 0
 }
-$watch = [Diagnostics.Stopwatch]::StartNew()
-while ($watch.Elapsed.TotalSeconds -lt 600) {
+try {
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    while ($watch.Elapsed.TotalSeconds -lt 600) {
+        if (Test-Reviewed) { 'reviewed'; exit 0 }
+        if ($watch.Elapsed.TotalSeconds -ge 30 -and -not (Test-Requested)) { 'not-requested'; exit 0 }
+        # レビューが届くか 60 秒たつまで待つ。gh event listen が使えないとき（古い gh、GHES）は 30 秒待つ
+        gh event listen --resource "https://github.com/$Repo/pull/$Pr" --event com.github.pull_request.review.submitted.v1 --timeout 60s *> $null
+        if ($LASTEXITCODE -notin 0, 8) { Start-Sleep -Seconds 30 }
+    }
     if (Test-Reviewed) { 'reviewed'; exit 0 }
-    if ($watch.Elapsed.TotalSeconds -ge 30 -and -not (Test-Requested)) { 'not-requested'; exit 0 }
-    # レビューが届くか 60 秒たつまで待つ。gh event listen が使えないとき（古い gh、GHES）は 30 秒待つ
-    gh event listen --resource "https://github.com/$Repo/pull/$Pr" --event com.github.pull_request.review.submitted.v1 --timeout 60s *> $null
-    if ($LASTEXITCODE -notin 0, 8) { Start-Sleep -Seconds 30 }
+    'timeout'; exit 8
+} catch {
+    # gh が見つからないときなど
+    [Console]::Error.WriteLine($_); 'error'; exit 1
+} finally {
+    Remove-Item $errFile -ErrorAction SilentlyContinue
 }
-if (Test-Reviewed) { 'reviewed'; exit 0 }
-'timeout'; exit 8
 ```
 
 - 依頼は PR を作った直後に付くので、最初の待ち（約 1 分）のあとで依頼がなければ、届かないと判断します。
