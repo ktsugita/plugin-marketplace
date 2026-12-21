@@ -33,4 +33,4 @@ lockfile_platforms = ["<手元のプラットフォーム>", "<CI の runner の
 記載のスキルが使える場合はそれに従い、使えない場合は各公式ドキュメントを参照します。
 
 - **PowerShell (`powershell-development` スキル)**: `pwsh` は原則として OS 標準の方法で入れ、版を固定したいときだけ `[tools]` に `powershell = "<最新の LTS の major.minor>"` を書きます（`lts` は指定不可）。PSScriptAnalyzer と Pester は mise の `[tools]` に入れられないため、`[tasks.deps]` から `Install-PSResource` で入れ、`[hooks] postinstall` から呼びます。
-- **GitHub Actions (`github-actions` スキル)**: `jdx/mise-action` を使います。キャッシュは既定で有効であり、`mise.lock` があれば自動で `mise install --locked` が走ります。
+- **GitHub Actions (`github-actions` スキル)**: `jdx/mise-action` を使い、self-hosted runner に限らずすべての利用箇所で `auto_update: true` を設定します。既定の `auto_update: false` では、self-hosted runner に導入済みの古い `mise` や、GitHub-hosted runner のキャッシュから復元された古い `mise` がそのまま使われ、新しい `lockfile_version` の `mise.lock` を読めずに失敗することがあります。キャッシュは既定で有効であり、`mise.lock` があれば自動で `mise install --locked` が走ります。
