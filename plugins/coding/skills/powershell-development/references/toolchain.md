@@ -253,6 +253,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@vX.Y.Z
+        with:
+          auto_update: true
       - run: mise run check
         shell: bash
 ```
