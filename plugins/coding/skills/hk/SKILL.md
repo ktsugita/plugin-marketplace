@@ -13,6 +13,7 @@ git フックの管理には `hk`（設定ファイルは `hk.pkl`）を使い�
 ## 方針
 
 - **ツールの定義**: `hk` とフックで使う linter・formatter は `mise.toml` に定義します（`pkl` CLI は不要。`hk` が Pkl 評価器を内蔵しています）。ただし Python の ruff・ty・pytest は `uv.lock`（`python-development` スキルを参照）、PowerShell の PSScriptAnalyzer・Pester は `psresources.psd1`（`powershell-development` スキルを参照）で固定します。
+- **ビルトインの確認**: `Builtins.*` の有無は Web 検索だけで判断せず、ローカルの固定バージョンで `hk builtins`（`mise` 管理下では `mise exec -- hk builtins`）を実行して確認します。必要なビルトインが現在の `hk` にない場合は、必要に応じて `hk` のバージョンを上げます（例: `Builtins.arbitre` は `hk` `v2.18.0` 以上が必要です）。また、`hk.pkl` の `amends` / `import` が参照する `Builtins.pkl` の版と、`hk` 本体の版がずれることがあるため、参照先の版もあわせて確認します。
 - **検証と修正の分離**: 検証は `hk check`（変更ファイルのみ、全ファイルは `--all`）、書き換えは `hk fix` に分けます。フック失敗時は `--no-verify` で飛ばさず、`hk check` / `hk fix` で直します。
 - **フックの登録**: Git 2.54 以上では `hk install --global --mise`（`global` 層への書き込みのため、コマンドを利用者に提示するだけ。`mise` の絶対パスが記録されます）、古い Git やリポジトリ単位で入れる場合は `hk install --mise` を使います（リポジトリ単位の登録では Git 実行時の `PATH` に `mise` 本体が必要です）。
 
