@@ -8,3 +8,9 @@ updates:
       default-days: 7
     assignees:
       - <GitHub のユーザー名>
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: ci
