@@ -24,7 +24,7 @@ license: MIT
 | :- | :- | :- |
 | Copilot の日本語の指示 | `AGENTS.md` と `.github/copilot-instructions.md` の内容に、日本語で書く旨の指示があるか | どちらかにあれば、何も置かない。どちらにもなければ、`references/copilot-instructions.md` の指示を、既存の内容を保ったまま追記する（既にあるファイルへ。両方あれば `AGENTS.md` へ。どちらもなければ `.github/copilot-instructions.md` を置く） |
 | マージ設定 | `gh api repos/<owner>/<repo>` の `allow_squash_merge`、`allow_merge_commit`、`allow_rebase_merge`、`delete_branch_on_merge` | squash のみ許可し、マージ後にブランチを自動削除する |
-| Dependabot | `.github/dependabot.yml` があり、`assignees` が設定されているか（`.github/workflows/` がまだなければ見送る） | `references/dependabot.yml` を置く。既存ファイルに `assignees` がなければ追記する。割り当て先は「Dependabot の注意点」に従う |
+| Dependabot | `.github/dependabot.yml` があり、`updates` の各項目に1つ以上の `assignees` が設定されているか（`.github/workflows/` がまだなければ見送る） | `references/dependabot.yml` を置く。既存ファイルで `assignees` が未設定または空の項目があれば追記する。割り当て先は「Dependabot の注意点」に従う |
 | ルールセット | `gh api repos/<owner>/<repo>/rulesets` に同名またはデフォルトブランチ対象のものがあれば、`rulesets/<id>` で `conditions`・`rules`・`bypass_actors` を `references/ruleset.json` と比較する | なければ POST で作成し、中身が違えば差分を示して PUT で更新する |
 | リポジトリの見せ方 | `gh repo view <owner>/<repo> --json description,homepageUrl,repositoryTopics,hasWikiEnabled,hasProjectsEnabled` で、Description が空でないか、Wiki と Projects を使っているか | 下の「リポジトリの見せ方の注意点」に従う |
 
