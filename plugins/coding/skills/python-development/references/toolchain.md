@@ -88,4 +88,4 @@ run = "hk fix --all"
 ```
 
 - 個別のステップだけを走らせるときは、mise タスクを増やさずに `hk check -S ty` のように指定します。
-- CI では `jdx/mise-action` で mise と uv を入れ（`setup-uv` は併用しない）、`mise run check` を実行します。
+- CI では `jdx/mise-action` に `auto_update: true` を設定して mise と uv を入れ（`setup-uv` は併用しない。`auto_update` の理由は `mise` スキルを参照）、`mise run check` を実行します。
