@@ -1,5 +1,6 @@
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -21,14 +22,26 @@ OLD_REPOSITORY = "bnba-" + "infra"
 
 
 def public_text_files() -> list[Path]:
-    # ルート直下の文書(README.md、UPSTREAM.md など)は、すべて対象にする。
-    files: list[Path] = list(ROOT.glob("*.md"))
-    for name in PUBLIC_TEXT_ROOTS:
-        path = ROOT / name
-        if path.is_file():
-            files.append(path)
-        elif path.is_dir():
-            files.extend(p for p in path.rglob("*") if p.is_file() and p.suffix in TEXT_SUFFIXES)
+    # .gitignore の対象は公開されないため、含めない(mise が作る .mise-skills.json など)。
+    # まだ add していないファイルは、commit の前に気付けるように含める。
+    output = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
+    ).stdout
+    files: set[Path] = set()
+    for name in filter(None, output.split("\0")):
+        relative = Path(name)
+        # ルート直下の文書(README.md、UPSTREAM.md など)は、すべて対象にする。
+        is_root_document = len(relative.parts) == 1 and relative.suffix == ".md"
+        is_public_text = relative.suffix in TEXT_SUFFIXES and any(
+            relative.is_relative_to(root) for root in PUBLIC_TEXT_ROOTS
+        )
+        path = ROOT / relative
+        if (is_root_document or is_public_text) and path.is_file():
+            files.add(path)
     return sorted(files)
 
 
