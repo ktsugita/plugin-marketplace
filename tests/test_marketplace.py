@@ -24,8 +24,9 @@ OLD_REPOSITORY = "bnba-" + "infra"
 def public_text_files() -> list[Path]:
     # .gitignore の対象は公開されないため、含めない(mise が作る .mise-skills.json など)。
     # まだ add していないファイルは、commit の前に気付けるように含める。
+    # --exclude-standard は利用者ごとの除外設定も適用し、公開する文書を見落としうるため、使わない。
     output = subprocess.run(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-per-directory=.gitignore"],
         cwd=ROOT,
         check=True,
         capture_output=True,
