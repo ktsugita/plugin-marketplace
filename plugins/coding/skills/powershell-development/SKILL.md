@@ -19,7 +19,7 @@ PowerShell 7 以降（`pwsh`）を対象とします。プロジェクトに既�
 - `.env` を読み込む標準機能は PowerShell にないため、環境変数は `mise.toml` の `[env]`（および `_.file = ".env"`）で渡し、`$env:NAME` で参照します。
 - 拡張子は小文字（`.ps1`、`.psm1`、`.psd1`）に統一し、ファイル名の大文字小文字も実際の綴りに合わせます（`hk` の glob と Linux 環境は大文字小文字を区別するため）。`.gitignore` には Pester の既定出力 `testResults.xml` と `coverage.xml` を含めます。
 - **ターミナル UI**: 進捗表示や表・装飾など UI があった方がよい場合は、`Write-Progress`、`Format-Table`、`$PSStyle`（PowerShell 7.2 以降）の活用を提案します。
-- **ログ**: ファイル等に残すログが必要な場合は、画面向けのストリーム出力（`Write-Verbose`・`Write-Warning`・`Write-Information`）とファイル出力を分け、`PSLogs` や `Start-Transcript`（ローテーションを含む）と出力先の `.gitignore` 除外を提案します。
+- **ログ**: ファイル等に残すログが必要な場合は、画面向けのストリーム出力（`Write-Verbose`・`Write-Warning`・`Write-Information`）とファイル出力を分け、出力先の `.gitignore` 除外を提案します。ファイル出力には、ローテーションが必要な場合は `PSLogs` などローテーションを備えたロガーを使い、`Start-Transcript` を使う場合は単体にローテーション機能がないため別途の世代管理を組み合わせます。
 - **まとまったデータの授受**: 利用者とのまとまったデータの入出力には、Excel を必要とせずに `.xlsx` を扱える `ImportExcel` モジュール（`Import-Excel`・`Export-Excel`）を選択肢として提案します。
 - **中断時の処理**: 長時間処理や外部リソースを扱うスクリプトでは、`try { ... } finally { ... }` による後始末、`Ctrl+C` 等の中断時の簡潔な通知、終了コードの明示を提案します。`pwsh` の起動方法や OS によって中断時の終了コードが変わるため、`130` のような値を一律の前提にせず、対象環境で確認した値をラッパー側で明示します。
 
