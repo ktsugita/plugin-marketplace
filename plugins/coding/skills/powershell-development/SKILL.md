@@ -6,17 +6,22 @@ license: MIT
 
 # PowerShell 開発ガイドライン
 
-PowerShell 7 以降（`pwsh`）を対象とします。プロジェクトに既存の仕組み（`build.ps1`、psake、InvokeBuild、Pester 5、独自設定など）がある場合はそれを尊重します。規約は新しく書くファイルと編集する箇所に適用します。
+PowerShell 7 以降（`pwsh`）を対象とします。プロジェクトに既存の仕組み（`build.ps1`、psake、InvokeBuild、Pester 5、独自設定など）がある場合はそれを尊重します。未導入のツールや仕組みがある場合は、既存構成との兼ね合いを確認したうえで `references/toolchain.md` に沿って導入を提案します。規約は新しく書くファイルと編集する箇所に適用します。
 
 - ツールチェーン（`psresources.psd1`、`scripts/lint.ps1`、`scripts/test.ps1`、`mise.toml`、`hk.pkl`）を新規導入・確認するときは、`references/toolchain.md` を読みます。
 - `pwsh` が未導入・古いとき、または `mise.toml` で `pwsh` の版を固定するときは、`references/pwsh-install.md` を読みます（既存の `pwsh` が最新の LTS 以上なら入れ直しません）。
 - Windows PowerShell 5.1（`powershell.exe`）との互換が求められるときは、`references/windows-powershell-5.1.md` を読みます。
+- `CONTRIBUTING.md`、`CODING_STANDARDS.md`、ADR（`docs/adr/`）を新規に作成・更新するときは、`references/project-docs.md` を読みます（既存の構成があればそれを優先し、ない場合のみ新規に作成します）。
 
 ## 実行と構成の要点
 
 - PowerShell スクリプトの直接実行には `pwsh -NoProfile -File <script.ps1>` を使い、モジュール管理には PSResourceGet（`psresources.psd1` と `Install-PSResource`）を使います。
 - `.env` を読み込む標準機能は PowerShell にないため、環境変数は `mise.toml` の `[env]`（および `_.file = ".env"`）で渡し、`$env:NAME` で参照します。
 - 拡張子は小文字（`.ps1`、`.psm1`、`.psd1`）に統一し、ファイル名の大文字小文字も実際の綴りに合わせます（`hk` の glob と Linux 環境は大文字小文字を区別するため）。`.gitignore` には Pester の既定出力 `testResults.xml` と `coverage.xml` を含めます。
+- **ターミナル UI**: 進捗表示や表・装飾など UI があった方がよい場合は、`Write-Progress`、`Format-Table`、`$PSStyle`（PowerShell 7.2 以降）の活用を提案します。
+- **ログ**: ファイル等に残すログが必要な場合は、画面向けのストリーム出力（`Write-Verbose`・`Write-Warning`・`Write-Information`）とファイル出力を分け、出力先の `.gitignore` 除外を提案します。ファイル出力には、ローテーションが必要な場合は `PSLogs` などローテーションを備えたロガーを使い、`Start-Transcript` を使う場合は単体にローテーション機能がないため別途の世代管理を組み合わせます。
+- **まとまったデータの授受**: 利用者とのまとまったデータの入出力には、Excel を必要とせずに `.xlsx` を扱える `ImportExcel` モジュール（`Import-Excel`・`Export-Excel`）を選択肢として提案します。
+- **中断時の処理**: 長時間処理や外部リソースを扱うスクリプトでは、`try { ... } finally { ... }` による後始末、`Ctrl+C` 等の中断時の簡潔な通知、終了コードの明示を提案します。`pwsh` の起動方法や OS によって中断時の終了コードが変わるため、`130` のような値を一律の前提にせず、対象環境で確認した値をラッパー側で明示します。
 
 ## コーディング規約
 
@@ -55,6 +60,11 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 - 個別抑止は `[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PS...', 'Target', Justification = '理由')]`、全体除外は `PSScriptAnalyzerSettings.psd1` の `ExcludeRules`（理由コメントつき）で行います。
 - 規則名は `PS` 接頭辞つきの完全名を使い、`Get-ScriptAnalyzerRule -Name <規則名>` で実在を確かめます（存在しない規則名はエラーにならず無視されるため）。コメントによる抑止機能はありません。
+
+## リポジトリ固有の知識と設計判断
+
+- **ローカルスキル**: 設定ファイルやコードを見ても分からない、そのリポジトリ固有の知識（非自明な運用手順、回避策、判断基準など）が作業で増えたり変わったりしたときは、リポジトリのローカルスキル（既存の `.claude/skills/` または `.agents/skills/` に合わせる）に記録します。該当するスキルがあれば更新し、なければ新規に作成します。
+- **ADR（`docs/adr/`）**: 採用したモジュールやツールチェーンの変更、モジュール境界やデータ構造の変更、あとから変えにくい設計上の決定をしたときは、ADR を残します。`mattpocock-skills` の `domain-modeling` が入っていればその手順で記録し、入っていなければ `references/project-docs.md` の構成で記録します。既存の ADR と矛盾する変更をするときは、黙って上書きせず矛盾を明示し、決定を変える場合は新しい ADR で置き換えます。
 
 ## テスト（Pester 6）と品質検証
 
