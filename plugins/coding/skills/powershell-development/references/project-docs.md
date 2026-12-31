@@ -20,7 +20,7 @@
 ## `CODING_STANDARDS.md` に含める項目
 
 - **対象 PowerShell バージョン**: `#Requires -Version` または `.psd1` の `PowerShellVersion` を正本とし、Windows PowerShell 5.1 互換の要否を示します。
-- **ツールが検査しない規約**: 先頭 3 行（`Set-StrictMode`、`$ErrorActionPreference`、`$PSNativeCommandUseErrorActionPreference`）、コメントベースヘルプ、`[OutputType()]`、BOM 付き UTF-8 の対象など、プロジェクトで決めた判断を書きます。
+- **ツールが検査しない規約**: 先頭 3 行（`Set-StrictMode`、`$ErrorActionPreference`、`$PSNativeCommandUseErrorActionPreference`）、コメントベースヘルプ、エラー処理やログ出力のルールなど、プロジェクトで決めた判断を書きます。
 - **検査の抑止ルール**: `SuppressMessageAttribute` や `PSScriptAnalyzerSettings.psd1` の `ExcludeRules` を使うときは理由を添え、抑止する範囲を最小にすることを定めます。
 - **テスト方針**: `tests/` 配下の `*.Tests.ps1` の配置、Pester の `Mock` やアサーション（クラシックな `Should -Be` など）の扱い。
 
